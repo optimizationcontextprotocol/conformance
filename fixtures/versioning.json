@@ -1,0 +1,26 @@
+{
+  "schema": [
+    ["description", "Note", true],
+    ["examples", [{ "a": 1 }], true],
+    ["$comment", "Note", true],
+    ["$id", "https://example.org/v2", false],
+    ["minimum", 2, false],
+    ["properties", { "examples": { "type": "number" } }, false],
+    ["$defs", { "description": { "type": "number" } }, false]
+  ],
+  "literals": [
+    ["const", { "description": "A" }, { "description": "B" }],
+    ["enum", [{ "examples": [1] }], [{ "examples": [2] }]],
+    ["default", { "title": "A" }, { "title": "B" }]
+  ],
+  "locks": [
+    ["base", false, false],
+    ["assembler", false, false],
+    ["constraints", false, false],
+    ["objectives", false, false],
+    ["constraints", true, true],
+    ["objectives", true, true],
+    ["base", true, true],
+    ["assembler", true, true]
+  ]
+}

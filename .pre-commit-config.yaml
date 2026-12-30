@@ -1,0 +1,28 @@
+# Install once per clone: `uvx pre-commit install`. CI runs the same checks, so the hook is a fast local preview.
+# Files copied from the specification (problems/, the Core schema) are never touched here.
+exclude: ^(problems/|src/ocp_conformance/schemas/)
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-json
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.39.0
+    hooks:
+      - id: check-github-workflows
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.5
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: tests
+        name: runner tests
+        entry: uv run pytest
+        language: system
+        pass_filenames: false
+        files: ^(src/|examples/|tests/|scripts/)

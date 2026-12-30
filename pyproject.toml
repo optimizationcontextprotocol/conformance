@@ -1,0 +1,38 @@
+[project]
+name = "ocp-conformance"
+version = "0.1.0"
+description = "Conformance runner for the Optimization Context Protocol (OCP)"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "anyio>=4.10,<5",
+    "jsonschema>=4.25,<5",
+    "mcp>=2.3,<3",
+]
+
+[project.scripts]
+ocp-conformance = "ocp_conformance.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest==8.4.2",
+    "ruff==0.14.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+# Copied from the specification by scripts/sync_spec.py, never edited here.
+extend-exclude = ["problems"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

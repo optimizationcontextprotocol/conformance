@@ -1,0 +1,64 @@
+name: ci
+
+on:
+  pull_request:
+  workflow_dispatch: # by hand, as before a release: also the full test suite, about 15 minutes
+  push:
+    branches: [main, draft]
+  # Weekly, quick checks only: catches a change merged in the specification after this repository last synced.
+  schedule:
+    - cron: "0 0 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: runner and test servers
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install (locked)
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check
+      - name: Format
+        run: uv run ruff format --check
+      - name: Tests (the test servers conform; each fault fails exactly its checks)
+        if: github.event_name == 'workflow_dispatch'
+        run: uv run pytest
+      - name: Pre-commit hooks (YAML, JSON, workflow schemas, whitespace)
+        # The tests hook runs the full suite, which the step above runs when the workflow is started by hand.
+        env:
+          SKIP: tests
+        run: uvx pre-commit@4.7.0 run --all-files --show-diff-on-failure
+      - name: Package builds and includes the Core schema
+        run: |
+          uv build --wheel -q
+          unzip -l dist/*.whl | grep -q 'ocp_conformance/schemas/draft/core.schema.json'
+
+  spec-sync:
+    name: copies match the specification
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # The specification's main branch is the source the copies must match.
+      - uses: actions/checkout@v4
+        with:
+          repository: optimizationcontextprotocol/optimizationcontextprotocol
+          path: .spec
+          fetch-depth: 1
+          persist-credentials: false
+      - name: The Core schema and the definition packages are the specification's (run scripts/sync_spec.py if not)
+        run: python3 scripts/sync_spec.py .spec --check
