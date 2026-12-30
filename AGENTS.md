@@ -28,12 +28,12 @@ Rules for AI coding agents (and humans) working in this repository. `CLAUDE.md` 
   only when the server declared what makes it so.
 - **Never edit the copied specification files.** Run `scripts/sync_spec.py` against a specification checkout.
 - **No company names; open-source dependencies only.**
-- **Which branch:** `main` is the last release and its fixes; `draft` is the next release. Before you edit, ask
-  whether a server that passes the last released runner would still pass, unchanged. Yes: `main`. No, or not sure:
-  `draft`. Tell the maintainer the answer first. The specification's `AGENTS.md` has the examples. Until the tag
-  `2026-12-31` exists there, all work is on `main`.
-- **Git:** commit to that branch with explicit paths, conventional commit messages and a sign-off (`git commit -s`), then
-  push it after the checks below pass.
+- **Which branch:** `main`, for fixes and for new checks of rules already released. Before you edit, ask: **does this
+  check a rule that is not in a released protocol version yet?** Only then does it go to `draft`, which exists only
+  while checks for the next protocol version are being written. Tell the maintainer the branch before you start.
+- **A new or stricter check can fail a server that passed before**, so it needs a new version of the runner and release
+  notes that name the check.
+- **Git:** a branch with one topic and a pull request, conventional commit messages, signed off (`git commit -s`).
 
 ## Checks before you say "done"
 
